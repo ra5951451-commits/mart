@@ -1,0 +1,397 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Dashboard - Jay Goga Kirana Store Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <!-- Low Stock Alert Banner -->
+    {% if stock_stats.low_stock_products %}
+    <div class="alert alert-warning border-0 shadow-sm d-flex flex-column flex-sm-row align-items-center p-3 p-sm-4 mb-4"
+        role="alert" style="border-radius: 15px;">
+        <div class="ss-feature-icon mb-3 mb-sm-0 me-sm-4"
+            style="background: rgba(255, 152, 0, 0.1); color: #f57c00; width: 50px; height: 50px;">
+            <i class="bi bi-bell-fill h4 mb-0"></i>
+        </div>
+        <div class="flex-grow-1">
+            <h5 class="alert-heading fw-bold mb-1">Attention: Low Stock Detected</h5>
+            <p class="mb-0 text-muted">There are <strong>{{ stock_stats.low_stock_products|length }}</strong> products
+                that need restocking. Please review your inventory levels.</p>
+        </div>
+        <div class="col-12 col-sm-auto text-center text-sm-end mt-3 mt-sm-0">
+            <a href="#low-stock-section" class="btn btn-warning btn-sm fw-bold px-3">View Alerts</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Header Section -->
+    <div class="row align-items-center mb-5">
+        <div class="col">
+            <h1 class="h2 fw-bold text-ss-primary mb-1">
+                <i class="bi bi-graph-up-arrow me-2"></i>Analytics Dashboard
+            </h1>
+            <p class="text-muted mb-0">Track your verified sales and store performance</p>
+        </div>
+        <div class="col-auto">
+            <span class="badge ss-tag-secondary py-2 px-3">
+                <i class="bi bi-clock me-1"></i> Live Stats
+            </span>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards (Time Based) -->
+    <div class="row g-4 mb-5">
+        <!-- Last 1 Day -->
+        <div class="col-md-4">
+            <div class="ss-detail-container border-0 shadow-sm p-4 h-100 position-relative overflow-hidden">
+                <div class="position-absolute top-0 end-0 p-3 opacity-10">
+                    <i class="bi bi-calendar-day display-5"></i>
+                </div>
+                <h6 class="text-uppercase small fw-bold text-muted mb-3">Last 24 Hours</h6>
+                <h2 class="fw-800 text-ss-primary mb-3">₹{{ "%.2f"|format(stats_1_day.total_sales) }}</h2>
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="badge bg-ss-secondary opacity-75">Profit: ₹{{ "%.2f"|format(stats_1_day.total_profit)
+                        }}</span>
+                    <span class="small text-muted fw-bold">{{ stats_1_day.transaction_count }} Sales</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Last 7 Days -->
+        <div class="col-md-4">
+            <div class="ss-detail-container border-0 shadow-sm p-4 h-100 position-relative overflow-hidden"
+                style="border-left: 4px solid var(--ss-secondary) !important;">
+                <div class="position-absolute top-0 end-0 p-3 opacity-10">
+                    <i class="bi bi-calendar-week display-5"></i>
+                </div>
+                <h6 class="text-uppercase small fw-bold text-muted mb-3">Last 7 Days</h6>
+                <h2 class="fw-800 text-ss-primary mb-3">₹{{ "%.2f"|format(stats_7_days.total_sales) }}</h2>
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="badge bg-ss-secondary opacity-75">Profit: ₹{{ "%.2f"|format(stats_7_days.total_profit)
+                        }}</span>
+                    <span class="small text-muted fw-bold">{{ stats_7_days.transaction_count }} Sales</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Last 30 Days -->
+        <div class="col-md-4">
+            <div class="ss-detail-container border-0 shadow-sm p-4 h-100 position-relative overflow-hidden"
+                style="border-left: 4px solid var(--ss-accent) !important;">
+                <div class="position-absolute top-0 end-0 p-3 opacity-10">
+                    <i class="bi bi-calendar-month display-5"></i>
+                </div>
+                <h6 class="text-uppercase small fw-bold text-muted mb-3">Last 30 Days</h6>
+                <h2 class="fw-800 text-ss-primary mb-3">₹{{ "%.2f"|format(stats_30_days.total_sales) }}</h2>
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="badge bg-ss-secondary opacity-75">Profit: ₹{{ "%.2f"|format(stats_30_days.total_profit)
+                        }}</span>
+                    <span class="small text-muted fw-bold">{{ stats_30_days.transaction_count }} Sales</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- E-commerce Order Stats Section -->
+    <div class="row align-items-center mb-4 mt-5">
+        <div class="col">
+            <h4 class="fw-bold text-ss-primary">
+                <i class="bi bi-basket3 me-2"></i>E-commerce Order Statistics
+            </h4>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-5">
+        <!-- Total Orders -->
+        <div class="col-6 col-md-3">
+            <div class="ss-detail-container border-0 shadow-sm p-3 p-sm-4 text-center">
+                <div class="ss-feature-icon mx-auto mb-2 mb-sm-3" style="width: 40px; height: 40px;">
+                    <i class="bi bi-box-seam h5 mb-0"></i>
+                </div>
+                <h6 class="text-muted small text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">Total Orders</h6>
+                <h3 class="fw-800 mb-1 mb-sm-2">{{ total_orders }}</h3>
+                <span class="badge bg-ss-accent opacity-75 text-xs">{{ pending_orders }} Pending</span>
+            </div>
+        </div>
+
+        <!-- Total Order Revenue -->
+        <div class="col-6 col-md-3">
+            <div class="ss-detail-container border-0 shadow-sm p-3 p-sm-4 text-center">
+                <div class="ss-feature-icon mx-auto mb-2 mb-sm-3"
+                    style="width: 40px; height: 40px; background: rgba(255, 152, 0, 0.1); color: var(--ss-accent);">
+                    <i class="bi bi-cash-coin h5 mb-0"></i>
+                </div>
+                <h6 class="text-muted small text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">Revenue</h6>
+                <h3 class="fw-800 mb-1 mb-sm-2">₹{{ "{:,.0f}".format(total_order_revenue) }}</h3>
+                <span class="text-success text-xs fw-bold">Verified</span>
+            </div>
+        </div>
+
+        <!-- Total Order Profit -->
+        <div class="col-6 col-md-3">
+            <div class="ss-detail-container border-0 shadow-sm p-3 p-sm-4 text-center">
+                <div class="ss-feature-icon mx-auto mb-2 mb-sm-3"
+                    style="width: 40px; height: 40px; background: rgba(46, 204, 113, 0.1); color: var(--ss-success);">
+                    <i class="bi bi-piggy-bank h5 mb-0"></i>
+                </div>
+                <h6 class="text-muted small text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">Profit</h6>
+                <h3 class="fw-800 mb-1 mb-sm-2">₹{{ "{:,.0f}".format(total_order_profit) }}</h3>
+                <span class="text-success text-xs fw-bold">Earned</span>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="col-6 col-md-3 d-flex flex-column gap-2 justify-content-center">
+            <a href="{{ url_for('admin.admin_orders') }}" class="btn btn-ss-outline w-100 py-2 small"
+                style="font-size: 0.8rem;">
+                <i class="bi bi-cart-check me-1"></i>Orders
+            </a>
+            <a href="{{ url_for('admin.products') }}" class="btn btn-ss-primary w-100 py-2 small"
+                style="font-size: 0.8rem;">
+                <i class="bi bi-boxes me-1"></i>Stock
+            </a>
+        </div>
+    </div>
+
+    <!-- Low Stock Alerts Section -->
+    <div class="row align-items-center mb-4 mt-2" id="low-stock-section">
+        <div class="col">
+            <h4 class="fw-bold text-ss-primary">
+                <i class="bi bi-exclamation-triangle-fill me-2 text-warning"></i>Low Stock Alerts
+            </h4>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="ss-detail-container border-0 shadow-sm p-4">
+                {% if stock_stats.low_stock_products %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="text-muted small text-uppercase">
+                                <th>Product Name</th>
+                                <th class="text-center">Current Stock</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in stock_stats.low_stock_products %}
+                            <tr>
+                                <td>
+                                    <span class="fw-bold">{{ product.name }}</span>
+                                    {% if product.stock == 0 %}
+                                    <span class="badge bg-danger ms-2">Out of Stock</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark ms-2">Low Stock</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <span
+                                        class="h5 fw-bold {{ 'text-danger' if product.stock == 0 else 'text-warning' }}">
+                                        {{ product.stock }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('admin.edit_product', product_id=product.id) }}"
+                                        class="btn btn-ss-outline btn-sm">
+                                        <i class="bi bi-plus-lg me-1"></i>Restock
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="bi bi-check-circle-fill text-success h1 mb-3 d-block"></i>
+                    <h5 class="fw-bold text-ss-primary">All stock levels are healthy!</h5>
+                    <p class="text-muted mb-0">No products are currently low on stock.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Breakdown -->
+    <div class="row align-items-center mb-4 mt-5">
+        <div class="col">
+            <h4 class="fw-bold text-ss-primary">
+                <i class="bi bi-activity me-2"></i>Performance Trends
+            </h4>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Sales Performance Chart -->
+        <div class="col-lg-8">
+            <div class="ss-detail-container border-0 shadow-sm p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold text-ss-primary mb-0">Sales & Profit (30 Days)</h5>
+                    <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>Last 30 Days</span>
+                </div>
+                <div style="height: 350px;">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Breakdown Charts -->
+        <div class="col-lg-4">
+            <div class="row g-4 h-100">
+                <div class="col-12">
+                    <div class="ss-detail-container border-0 shadow-sm p-4 h-100 text-center">
+                        <h6 class="fw-bold text-ss-primary mb-3">Inventory Value Breakdown</h6>
+                        <div style="height: 200px;">
+                            <canvas id="stockCategoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="ss-detail-container border-0 shadow-sm p-4 h-100">
+                        <h6 class="fw-bold text-ss-primary mb-3 text-center">Top Products (Stock)</h6>
+                        <div style="height: 200px;">
+                            <canvas id="stockLevelChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .fw-800 {
+        font-weight: 800;
+    }
+
+    .text-ss-primary {
+        color: var(--ss-primary) !important;
+    }
+
+    .text-ss-secondary {
+        color: var(--ss-secondary) !important;
+    }
+
+    .bg-ss-secondary {
+        background-color: var(--ss-secondary) !important;
+        color: white !important;
+    }
+
+    .bg-ss-accent {
+        background-color: var(--ss-accent) !important;
+        color: white !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Sales Chart
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        const salesLabels = {{ chart_data.labels | tojson
+    }};
+    const salesData = {{ chart_data.sales | tojson }};
+    const profitData = {{ chart_data.profit | tojson }};
+
+    new Chart(salesCtx, {
+        type: 'line',
+        data: {
+            labels: salesLabels,
+            datasets: [
+                {
+                    label: 'Sales Revenue',
+                    data: salesData,
+                    borderColor: '#2e7d32',
+                    backgroundColor: 'rgba(46, 125, 50, 0.05)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#2e7d32'
+                },
+                {
+                    label: 'Gross Profit',
+                    data: profitData,
+                    borderColor: '#cddc39',
+                    backgroundColor: 'transparent',
+                    fill: false,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointBackgroundColor: '#cddc39'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { usePointStyle: true, font: { family: 'Inter', size: 12 } }
+                },
+                tooltip: {
+                    backgroundColor: '#2e7d32',
+                    titleFont: { family: 'Inter', size: 13 },
+                    padding: 12,
+                    cornerRadius: 8
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    ticks: { callback: function (v) { return '₹' + v; } }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Stock Level Chart (Bar)
+    const stockCtx = document.getElementById('stockLevelChart').getContext('2d');
+    new Chart(stockCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ stock_stats.top_products_labels | tojson }},
+        datasets: [{
+            label: 'Units',
+            data: {{ stock_stats.top_products_values | tojson }},
+        backgroundColor: ['#2e7d32', '#cddc39', '#fbc02d', '#4caf50', '#81c784'],
+        borderRadius: 5
+            }]
+        },
+        options: {
+        indexAxis: 'y',
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { display: false }, y: { grid: { display: false } } }
+    }
+        });
+
+    // Stock Category Chart (Doughnut)
+    const catCtx = document.getElementById('stockCategoryChart').getContext('2d');
+    new Chart(catCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ stock_stats.category_labels | tojson }},
+        datasets: [{
+            data: {{ stock_stats.category_values | tojson }},
+        backgroundColor: ['#2e7d32', '#cddc39', '#fbc02d', '#4caf50', '#81c784'],
+        borderWidth: 0
+            }]
+        },
+        options: {
+        maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+        }
+    }
+        });
+    });
+</script>
+{% endblock %}

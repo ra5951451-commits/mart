@@ -1,0 +1,191 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Order #{{ order.id }} - Jay Goga Kirana Store Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="row align-items-center mb-5">
+        <div class="col">
+            <h1 class="h2 fw-bold text-ss-primary mb-1">
+                <i class="bi bi-receipt me-2"></i>Order Specification
+            </h1>
+            <p class="text-muted mb-0">Detailed breakdown and management for Reference #ORD-{{ "%05d"|format(order.id)
+                }}</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('admin.admin_orders') }}" class="btn btn-ss-outline px-4">
+                <i class="bi bi-arrow-left me-2"></i>Back to Portal
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Order Items Table -->
+            <div class="ss-detail-container border-0 shadow-sm p-0 overflow-hidden mb-4">
+                <div class="p-4 bg-light border-bottom">
+                    <h5 class="fw-bold text-ss-primary mb-0"><i class="bi bi-cart3 me-2"></i>Inventory Allocation</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-white">
+                            <tr>
+                                <th class="ps-4 py-3 text-uppercase small fw-800 text-muted">Product Node</th>
+                                <th class="py-3 text-uppercase small fw-800 text-muted text-center">Price</th>
+                                <th class="py-3 text-uppercase small fw-800 text-muted text-center">Volume</th>
+                                <th class="py-3 text-uppercase small fw-800 text-muted text-center">Net Subtotal</th>
+                                <th class="pe-4 py-3 text-uppercase small fw-800 text-muted text-end">Node Margin</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.order_items %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-ss-primary">{{ item.product.name if item.product else 'Node
+                                        Deleted' }}</div>
+                                    <small class="text-muted">ID: #{{ item.product_id }}</small>
+                                </td>
+                                <td class="text-center">₹{{ "{:,.2f}".format(item.price) }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-ss-secondary bg-opacity-10 text-ss-secondary">{{ item.quantity
+                                        }}</span>
+                                </td>
+                                <td class="text-center fw-bold">₹{{ "{:,.2f}".format(item.subtotal) }}</td>
+                                <td class="pe-4 text-end text-success fw-bold">₹{{ "{:,.2f}".format(item.profit) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="bg-light">
+                            <tr>
+                                <td colspan="3" class="ps-4 py-3 fw-bold text-ss-primary">Aggregated Totals</td>
+                                <td class="text-center fw-800 h5 mb-0 text-ss-primary">₹{{
+                                    "{:,.2f}".format(order.total_amount) }}</td>
+                                <td class="pe-4 text-end fw-800 h5 mb-0 text-success">₹{{
+                                    "{:,.2f}".format(order.total_profit) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Customer Details -->
+                <div class="col-md-6">
+                    <div class="ss-detail-container border-0 shadow-sm p-4 h-100">
+                        <h6 class="text-uppercase small fw-bold text-muted mb-4 border-bottom pb-2">User Credentials
+                        </h6>
+                        <div class="mb-3">
+                            <label class="d-block small text-muted">Full Name</label>
+                            <span class="fw-bold text-ss-primary">{{ order.user.full_name or order.user.username
+                                }}</span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="d-block small text-muted">Electronic Mail</label>
+                            <span class="fw-bold text-ss-primary">{{ order.user.email }}</span>
+                        </div>
+                        <div class="mb-0">
+                            <label class="d-block small text-muted">Contact Interface</label>
+                            <span class="fw-bold text-ss-primary">{{ order.user.phone or 'Direct System' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Destination -->
+                <div class="col-md-6">
+                    <div class="ss-detail-container border-0 shadow-sm p-4 h-100">
+                        <h6 class="text-uppercase small fw-bold text-muted mb-4 border-bottom pb-2">Logistics
+                            Destination</h6>
+                        <div class="d-flex align-items-start text-ss-primary">
+                            <i class="bi bi-geo-alt-fill me-3 mt-1 opacity-50"></i>
+                            <p class="mb-0 fw-bold">{{ order.shipping_address }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Status Management -->
+            <div class="ss-detail-container border-0 shadow-sm p-4 mb-4">
+                <h6 class="text-uppercase small fw-bold text-muted mb-4 border-bottom pb-2">Status Orchestration</h6>
+                <form method="POST" action="{{ url_for('admin.update_order_status', order_id=order.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-ss-primary">Order Lifecycle</label>
+                        <select name="order_status" class="form-select ss-select">
+                            {% for status in ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'] %}
+                            <option value="{{ status }}" {% if order.order_status==status %}selected{% endif %}>{{
+                                status }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-ss-primary">Financial Settlement</label>
+                        <select name="payment_status" class="form-select ss-select">
+                            {% for status in ['Pending', 'Paid', 'Failed'] %}
+                            <option value="{{ status }}" {% if order.payment_status==status %}selected{% endif %}>{{
+                                status }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-ss-primary w-100 py-2 fw-bold">
+                        <i class="bi bi-arrow-repeat me-2"></i>Commit Parameters
+                    </button>
+                </form>
+            </div>
+
+            <!-- Settlement Summary -->
+            <div class="ss-detail-container border-0 shadow-sm p-4">
+                <h6 class="text-uppercase small fw-bold text-muted mb-4 border-bottom pb-2">Financial Settlement</h6>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Merchandise Value:</span>
+                    <span class="fw-bold">₹{{ "{:,.2f}".format(order.total_amount) }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Logistics Fee:</span>
+                    <span class="text-success small fw-bold">Complimentary</span>
+                </div>
+                <hr class="opacity-10">
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="fw-800 text-ss-primary">Total Payable:</span>
+                    <span class="text-ss-secondary fw-800 h5 mb-0">₹{{ "{:,.2f}".format(order.total_amount) }}</span>
+                </div>
+
+                <div class="bg-light p-3 rounded-3 mb-0">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <small class="text-muted d-block uppercase mb-1"
+                                style="font-size: 0.6rem; letter-spacing: 0.5px;">Protocol</small>
+                            <span class="fw-bold text-ss-primary small">{{ order.payment_method }}</span>
+                        </div>
+                        <div class="col-auto text-end">
+                            <span
+                                class="badge {% if order.payment_status == 'Paid' %}bg-success{% else %}bg-ss-accent{% endif %} py-2 px-3 fw-bold">{{
+                                order.payment_status }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .fw-800 {
+        font-weight: 800;
+    }
+
+    .ss-select {
+        border: 1px solid rgba(26, 35, 126, 0.1);
+        border-radius: 8px;
+        padding: 0.6rem 1rem;
+    }
+
+    .ss-select:focus {
+        border-color: var(--ss-primary);
+        box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.05);
+    }
+</style>
+{% endblock %}

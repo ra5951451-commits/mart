@@ -1,0 +1,215 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Edit Product - Jay Goga Kirana Store Management{% endblock %}
+
+{% block content %}
+<div class="container px-4 py-4">
+    <div class="row mb-5">
+        <div class="col">
+            <h1 class="h2 fw-bold text-ss-primary mb-1">
+                <i class="bi bi-pencil-square me-2"></i>Update Product Parameters
+            </h1>
+            <p class="text-muted mb-0">Modify inventory details for "{{ product.name }}"</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="ss-detail-container border-0 shadow-sm p-4 p-md-5">
+                <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-4">
+                        <div class="col-md-8">
+                            <label for="name" class="form-label small fw-bold text-ss-primary">
+                                <i class="bi bi-box me-1"></i>Product Nomenclature *
+                            </label>
+                            <input type="text" class="form-control ss-input" id="name" name="name"
+                                value="{{ product.name }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="category_id" class="form-label small fw-bold text-ss-primary">
+                                <i class="bi bi-tag me-1"></i>Category
+                            </label>
+                            <select class="form-select ss-input" id="category_id" name="category_id">
+                                <option value="">Select Category</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}" {% if product.category_id==category.id %}selected{%
+                                    endif %}>{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="cost_price" class="form-label small fw-bold text-ss-primary">
+                                <i class="bi bi-currency-rupee me-1"></i>Acquisition Cost *
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i
+                                        class="bi bi-cash-stack"></i></span>
+                                <input type="number" step="0.01" class="form-control ss-input border-start-0"
+                                    id="cost_price" name="cost_price" value="{{ product.cost_price }}" required min="0">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="selling_price" class="form-label small fw-bold text-ss-primary">
+                                <i class="bi bi-lightning-charge me-1"></i>Market Price *
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-cart4"></i></span>
+                                <input type="number" step="0.01" class="form-control ss-input border-start-0"
+                                    id="selling_price" name="selling_price" value="{{ product.selling_price }}" required
+                                    min="0">
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label for="stock_quantity" class="form-label small fw-bold text-ss-primary">
+                                <i class="bi bi-boxes me-1"></i>Current Inventory Level *
+                            </label>
+                            <input type="number" class="form-control ss-input" id="stock_quantity" name="stock_quantity"
+                                value="{{ product.stock_quantity }}" required min="0">
+                        </div>
+
+                        <div class="col-md-12">
+                            <div id="marginPreview" class="p-3 rounded-3 bg-light border mb-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="small text-muted"><i class="bi bi-info-circle me-1"></i>Current
+                                        Profitability</span>
+                                    <div class="text-end">
+                                        <span id="projProfit" class="fw-bold text-ss-secondary me-3"></span>
+                                        <span id="projMargin" class="badge bg-ss-secondary"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label small fw-bold text-ss-primary">
+                                <i class="bi bi-image me-1"></i>Product Visual Representation
+                            </label>
+
+                            <div class="row g-3">
+                                {% if product.image_path %}
+                                <div class="col-md-4">
+                                    <div class="p-2 border rounded-3 bg-white text-center">
+                                        <small class="text-muted d-block mb-2">Active Image</small>
+                                        <img src="{{ url_for('static', filename=product.image_path) }}"
+                                            alt="{{ product.name }}" class="img-fluid rounded-2"
+                                            style="max-height: 120px;">
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                <div class="{% if product.image_path %}col-md-8{% else %}col-md-12{% endif %}">
+                                    <div
+                                        class="ss-upload-zone p-4 text-center border-dashed rounded-3 bg-light position-relative h-100 d-flex flex-column justify-content-center">
+                                        <input type="file"
+                                            class="form-control position-absolute top-0 start-0 w-100 h-100 opacity-0"
+                                            id="image" name="image" accept="image/*" onchange="previewImage(event)"
+                                            style="cursor: pointer;">
+                                        <div id="uploadPlaceholder">
+                                            <i class="bi bi-cloud-arrow-up h4 text-ss-primary mb-1"></i>
+                                            <p class="mb-0 text-muted small">Drop new image or click to replace</p>
+                                        </div>
+                                        <div id="imagePreview" class="d-none">
+                                            <img id="preview" src="" alt="Preview" class="img-fluid rounded-3 shadow-sm"
+                                                style="max-height: 120px;">
+                                            <p class="mt-2 mb-0 small text-ss-primary fw-bold"
+                                                onclick="resetUpload(event)" style="cursor: pointer;">Cancel New Image
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <small class="text-muted mt-2 d-block">Leave empty to retain existing product image.</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-5">
+                        <a href="{{ url_for('admin.products') }}" class="btn btn-ss-outline px-4 py-2">
+                            <i class="bi bi-arrow-left me-2"></i>Cancel Changes
+                        </a>
+                        <button type="submit" class="btn btn-ss-primary px-5 py-2 flex-grow-1">
+                            <i class="bi bi-save me-2"></i>Update Product Node
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ss-input {
+        border: 1px solid rgba(26, 35, 126, 0.1);
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .ss-input:focus {
+        border-color: var(--ss-primary);
+        box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.05);
+    }
+
+    .input-group-text {
+        border-color: rgba(26, 35, 126, 0.1);
+        color: var(--ss-primary);
+    }
+
+    .border-dashed {
+        border: 2px dashed rgba(26, 35, 126, 0.2);
+    }
+
+    .ss-upload-zone:hover {
+        border-color: var(--ss-secondary);
+        background-color: rgba(0, 188, 212, 0.02) !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function previewImage(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('preview').src = e.target.result;
+                document.getElementById('uploadPlaceholder').classList.add('d-none');
+                document.getElementById('imagePreview').classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function resetUpload(e) {
+        e.stopPropagation();
+        document.getElementById('image').value = '';
+        document.getElementById('uploadPlaceholder').classList.remove('d-none');
+        document.getElementById('imagePreview').classList.add('d-none');
+    }
+
+    function calculateMargin() {
+        const cost = parseFloat(document.getElementById('cost_price').value) || 0;
+        const selling = parseFloat(document.getElementById('selling_price').value) || 0;
+        const profitEl = document.getElementById('projProfit');
+        const marginEl = document.getElementById('projMargin');
+
+        if (selling > 0) {
+            const profit = selling - cost;
+            const margin = (profit / selling) * 100;
+            profitEl.textContent = `₹${profit.toFixed(2)}`;
+            marginEl.textContent = `${margin.toFixed(1)}%`;
+        }
+    }
+
+    window.addEventListener('load', calculateMargin);
+    document.getElementById('cost_price').addEventListener('input', calculateMargin);
+    document.getElementById('selling_price').addEventListener('input', calculateMargin);
+</script>
+{% endblock %}

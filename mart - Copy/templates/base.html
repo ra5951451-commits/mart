@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Jay Goga Kirana Store{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid container">
+            <!-- Brand -->
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-basket2-fill me-2"></i>Jay Goga<span> Kirana Store</span>
+            </a>
+
+            <!-- Toggle Button -->
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Search Bar (Centered) -->
+                {% if session.get('user_role') != 'admin' %}
+                <div class="nav-search mx-auto w-100 px-lg-4">
+                    <form action="{{ url_for('customer.shop') }}" method="GET">
+                        <div class="input-group">
+                            <input class="form-control" type="search" name="search" placeholder="Search..."
+                                aria-label="Search" value="{{ request.args.get('search', '') }}">
+                            <button class="btn btn-search" type="submit">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                {% else %}
+                <div class="nav-search mx-auto"></div>
+                {% endif %}
+
+                <!-- Right Side Tools -->
+                <ul class="navbar-nav align-items-center">
+                    {% if session.get('user_id') %}
+                    {% if session.get('user_role') == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.dashboard') }}">Admin Panel</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.products') }}">Products</a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="accountDropdown" role="button"
+                            data-bs-toggle="dropdown">
+                            My Account
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="{{ url_for('customer.my_orders') }}">My Orders</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('customer.profile') }}">Profile</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">Sign Out</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link d-flex align-items-center" href="{{ url_for('customer.view_cart') }}">
+                            <div class="position-relative me-1">
+                                <i class="bi bi-cart3 fs-4"></i>
+                                <span
+                                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-ss-accent">
+                                    {{ cart_count|default(0) }}
+                                </span>
+                            </div>
+                            <span class="d-none d-xl-inline">Cart</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if session.get('user_role') == 'admin' %}
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-ss-outline btn-sm py-1" href="{{ url_for('auth.logout') }}">Exit</a>
+                    </li>
+                    {% endif %}
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.customer_login') }}">Sign In</a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-ss-primary btn-sm px-3" href="{{ url_for('auth.customer_register') }}">Join
+                            Free</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sub Header -->
+    <div class="sub-header shadow-sm">
+        <div class="container d-flex overflow-auto text-nowrap">
+            <a href="{{ url_for('customer.shop') }}"><i class="bi bi-grid-fill me-1"></i> All Categories</a>
+            <a href="{{ url_for('customer.shop', category='Vegetables') }}">Vegetables</a>
+            <a href="{{ url_for('customer.shop', category='Fruits') }}">Fruits</a>
+            <a href="{{ url_for('customer.shop', category='Dairy') }}">Dairy</a>
+            <a href="{{ url_for('customer.shop', category='Spices') }}">Spices</a>
+            <a href="{{ url_for('customer.shop', category='Household') }}">Household</a>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show border-0 shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main style="min-height: 70vh;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-main">
+            <div class="container text-center text-md-start">
+                <div class="row">
+                    <div class="col-md-4 mb-4 mb-md-0">
+                        <div class="footer-title">Jay Goga Kirana Store</div>
+                        <p class="opacity-75 small">Fresh Groceries, Best Prices. Your trusted local Kirana store for
+                            daily essentials, fresh produce, and household needs.</p>
+                        <div class="d-flex gap-3 mt-3 justify-content-center justify-content-md-start">
+                            <a href="#" class="text-white fs-5"><i class="bi bi-facebook"></i></a>
+                            <a href="#" class="text-white fs-5"><i class="bi bi-twitter-x"></i></a>
+                            <a href="#" class="text-white fs-5"><i class="bi bi-instagram"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-md-2 mb-4 mb-md-0">
+                        <div class="footer-title">Quick Links</div>
+                        <a href="{{ url_for('customer.shop') }}" class="footer-link">Shop All</a>
+                        <a href="#" class="footer-link">New Arrivals</a>
+                        <a href="#" class="footer-link">Special Offers</a>
+                    </div>
+                    <div class="col-md-3 mb-4 mb-md-0">
+                        <div class="footer-title">Customer Support</div>
+                        <a href="#" class="footer-link">Track Order</a>
+                        <a href="#" class="footer-link">Returns Policy</a>
+                        <a href="#" class="footer-link">Help Center</a>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="footer-title">Contact Us</div>
+                        <p class="opacity-75 small mb-1"><i class="bi bi-geo-alt me-2"></i> Pali Unjha Mehsana Gujarat
+                            384260</p>
+                        <p class="opacity-75 small mb-1"><i class="bi bi-envelope me-2"></i>
+                            jaygogakiranastore@gmail.com</p>
+                        <p class="opacity-75 small"><i class="bi bi-telephone me-2"></i> +91 9313840278</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom text-center">
+            <div class="container">
+                <p class="mb-0 opacity-75">© 2026 Jay Goga Kirana Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

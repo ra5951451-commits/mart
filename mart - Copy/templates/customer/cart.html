@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}My Shopping Cart - Jay Goga Kirana Store{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex align-items-center mb-4">
+        <h2 class="fw-bold mb-0"><i class="bi bi-cart3 text-ss-primary me-2"></i> Shopping Cart</h2>
+        <span class="ms-3 badge ss-tag-primary px-3 py-2">{{ cart_items|length }} Items</span>
+    </div>
+
+    {% if cart_items %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% for item in cart_items %}
+            <div class="card mb-3 border-0 shadow-sm overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-2 mb-3 mb-md-0 text-center">
+                            {% if item.product.image_path %}
+                            <img src="{{ url_for('static', filename=item.product.image_path) }}"
+                                class="img-fluid rounded-3" style="max-height: 100px; object-fit: contain;"
+                                alt="{{ item.product.name }}">
+                            {% else %}
+                            <div class="bg-light rounded-3 d-flex align-items-center justify-content-center text-muted opacity-25"
+                                style="height: 100px;">
+                                <i class="bi bi-image fs-1"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <h5 class="fw-bold mb-1">{{ item.product.name }}</h5>
+                            <span class="badge ss-tag-secondary mb-2">{{ item.product.category_rel.name if
+                                item.product.category_rel else 'Uncategorized' }}</span>
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-check2-circle text-ss-success me-1"></i> In Stock
+                            </p>
+                        </div>
+                        <div class="col-md-2 text-center mb-3 mb-md-0">
+                            <div class="small text-muted mb-1">Unit Price</div>
+                            <p class="fw-bold fs-5 mb-0">₹{{ "{:,.0f}".format(item.product.selling_price) }}</p>
+                        </div>
+                        <div class="col-md-2 text-center mb-3 mb-md-0">
+                            <div class="small text-muted mb-1">Quantity</div>
+                            <form method="POST" action="{{ url_for('customer.update_cart', cart_id=item.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="input-group input-group-sm mx-auto" style="max-width: 100px;">
+                                    <input type="number" name="quantity"
+                                        class="form-control text-center border-0 bg-light" value="{{ item.quantity }}"
+                                        min="1" max="{{ item.product.stock_quantity }}">
+                                    <button type="submit" class="btn btn-ss-outline border-0 bg-light p-1">
+                                        <i class="bi bi-check-lg text-ss-success"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-2 text-md-end text-center">
+                            <div class="small text-muted mb-1">Subtotal</div>
+                            <p class="fw-bold text-ss-primary fs-5 mb-2">₹{{ "{:,.0f}".format(item.subtotal) }}</p>
+                            <form method="POST" action="{{ url_for('customer.remove_from_cart', cart_id=item.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-link link-danger p-0 small text-decoration-none">
+                                    <i class="bi bi-trash3 me-1"></i> Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            <div class="text-end mt-3">
+                <a href="{{ url_for('customer.shop') }}" class="btn btn-ss-outline">
+                    <i class="bi bi-arrow-left me-2"></i> Continue Shopping
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="ss-detail-container p-4 mt-0 shadow-sm border-0">
+                <h5 class="fw-bold mb-4">Order Summary</h5>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Subtotal ({{ cart_items|length }} items)</span>
+                    <span class="fw-bold">₹{{ "{:,.0f}".format(total) }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Shipping Charges</span>
+                    <span class="text-ss-success fw-bold">FREE</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Taxes (GST Included)</span>
+                    <span>₹0</span>
+                </div>
+                <hr class="opacity-10 my-4">
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="h5 fw-bold mb-0">Total Payable</span>
+                    <span class="h4 fw-bold text-ss-primary mb-0">₹{{ "{:,.0f}".format(total) }}</span>
+                </div>
+                <div class="alert ss-tag-secondary border-0 mb-4 p-3 small">
+                    <i class="bi bi-info-circle me-2"></i> Safe and Secure checkout. Cash on Delivery available for all
+                    orders.
+                </div>
+                <a href="{{ url_for('customer.checkout') }}" class="btn btn-ss-primary btn-lg w-100 py-3 mb-2">
+                    <i class="bi bi-shield-lock me-2"></i> Secure Checkout
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5 ss-detail-container bg-white border-0 shadow-sm">
+        <div class="mb-4 text-ss-primary opacity-25">
+            <i class="bi bi-cart-x" style="font-size: 8rem;"></i>
+        </div>
+        <h3 class="fw-bold">Your Cart is Currently Empty</h3>
+        <p class="text-muted mb-4">Looks like you haven't added anything to your cart yet.</p>
+        <a href="{{ url_for('customer.shop') }}" class="btn btn-ss-primary btn-lg px-5">
+            <i class="bi bi-shop me-2"></i> Start Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Buy {{ product.name }} Online at Best Prices in India | Jay Goga Kirana Store{%
+endblock %}
+
+{% block content %}
+<div class="container-fluid" style="background-color: #fff; padding-top: 20px; padding-bottom: 40px;">
+    <div class="row">
+        <!-- Left Column (Image & Actions) -->
+        <div class="col-md-5 col-lg-4 text-center sticky-md-top" style="z-index: 1;">
+            <div class="border p-3 mb-3 d-flex align-items-center justify-content-center" style="height: 400px;">
+                {% if product.image_path %}
+                <img src="{{ url_for('static', filename=product.image_path) }}" alt="{{ product.name }}"
+                    style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                {% else %}
+                <i class="bi bi-image display-1 text-muted"></i>
+                {% endif %}
+            </div>
+
+            <div class="d-flex gap-2">
+                {% if session.get('user_role') == 'admin' %}
+                <a href="{{ url_for('admin.edit_product', product_id=product.id) }}"
+                    class="btn btn-ss-outline w-100 py-3">
+                    <i class="bi bi-pencil-square me-2"></i> Edit Product Details
+                </a>
+                {% elif product.stock_quantity > 0 %}
+                <form method="POST" action="{{ url_for('customer.add_to_cart', product_id=product.id) }}" class="w-50">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-ss-primary w-100 py-3">
+                        <i class="bi bi-cart-fill me-2"></i> Add to Cart
+                    </button>
+                </form>
+                <button type="button" class="btn btn-ss-outline w-50 py-3">
+                    <i class="bi bi-lightning-fill me-2"></i> Buy Now
+                </button>
+                {% else %}
+                <button class="btn btn-secondary w-100 py-3 text-uppercase fw-bold" disabled>Out of Stock</button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column (Details) -->
+        <div class="col-md-7 col-lg-8 ps-md-4">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="small mb-3">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{{ url_for('customer.shop') }}"
+                            class="text-ss-secondary text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item"><a
+                            href="{{ url_for('customer.shop', category=product.category_rel.name if product.category_rel else '') }}"
+                            class="text-ss-secondary text-decoration-none">{{ product.category_rel.name if
+                            product.category_rel else 'No Category' }}</a></li>
+                    <li class="breadcrumb-item active text-secondary" aria-current="page">{{ product.name }}</li>
+                </ol>
+            </nav>
+
+            <h1 class="h2 mb-2">{{ product.name }}</h1>
+            <div class="mb-3 d-flex align-items-center gap-2">
+                <div class="ss-rating-badge">
+                    {{ "%.1f"|format(product.average_rating) }} <i class="bi bi-star-fill"></i>
+                </div>
+                <span class="text-muted small fw-bold">{{ product.reviews|length }} Reviews & Ratings</span>
+            </div>
+
+            <div class="d-flex align-items-center mb-3">
+                <span class="h1 mb-0 me-3">₹{{ "{:,.0f}".format(product.selling_price) }}</span>
+                <span class="text-muted text-decoration-line-through me-3">₹{{ "{:,.0f}".format(product.selling_price *
+                    1.2) }}</span>
+                <span class="text-success fw-bold">20% off</span>
+            </div>
+
+            {% if product.stock_quantity <= 0 %} <div class="alert alert-danger border-0 small mb-4">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> This item is currently out of stock.
+        </div>
+        {% elif product.stock_quantity < 10 %} <div class="alert alert-warning border-0 small mb-4">
+            <i class="bi bi-clock-history me-2"></i> Only {{ product.stock_quantity }} items left in stock - order soon!
+    </div>
+    {% endif %}
+
+    <div class="card bg-light border-0 mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Product Description</h5>
+            <p class="mb-0 text-muted">Freshly sourced {{ product.category_rel.name if product.category_rel else 'Item'
+                }} from Jay Goga Kirana Store. We ensure the
+                highest quality and best prices for your daily needs.</p>
+        </div>
+    </div>
+
+    <hr class="my-4 opacity-10">
+
+    <hr class="my-5 opacity-10">
+
+    <!-- Reviews Section -->
+    <div id="reviews" class="mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold text-ss-primary m-0">Ratings & Reviews</h4>
+            {% if session.get('user_role') == 'customer' %}
+            <button class="btn btn-ss-outline-secondary btn-sm" data-bs-toggle="collapse"
+                data-bs-target="#reviewFormCard">
+                <i class="bi bi-pencil me-1"></i> Write a Review
+            </button>
+            {% endif %}
+        </div>
+
+        {% if session.get('user_role') == 'customer' %}
+        <div class="collapse mb-4" id="reviewFormCard">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Rate this product</h5>
+                    <form action="{{ url_for('customer.submit_review', product_id=product.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="mb-3">
+                            <label class="form-label d-block small fw-bold text-ss-primary">How would you rate
+                                it?</label>
+                            <div class="ss-star-rating">
+                                {% for i in range(5, 0, -1) %}
+                                <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" required>
+                                <label for="star{{ i }}"><i class="bi bi-star-fill"></i></label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="comment" class="form-label small fw-bold text-ss-primary">Your
+                                Experience</label>
+                            <textarea class="form-control border-0" id="comment" name="comment" rows="3"
+                                placeholder="Tell us what you liked or disliked about this item..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-ss-primary shadow-sm">Post Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if product.reviews %}
+        <div class="row g-4">
+            {% for review in product.reviews|sort(attribute='created_at', reverse=True) %}
+            <div class="col-12">
+                <div class="ss-review-card p-3 border-bottom">
+                    <div class="d-flex justify-content-between mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <div
+                                class="badge {% if review.rating >= 4 %}bg-success{% elif review.rating == 3 %}bg-warning{% else %}bg-danger{% endif %} py-1">
+                                {{ review.rating }} <i class="bi bi-star-fill small"></i>
+                            </div>
+                            <span class="fw-bold text-ss-primary small">@{{ review.user.username }}</span>
+                        </div>
+                        <span class="text-muted smallest">{{ review.created_at.strftime('%d %b %Y') }}</span>
+                    </div>
+                    <p class="mb-0 text-muted small">{{ review.comment }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 bg-light rounded-4">
+            <i class="bi bi-chat-left-dots display-3 text-muted opacity-25 mb-3 d-block"></i>
+            <p class="text-muted mb-0">No reviews yet. Be the first to share your thoughts!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="mt-5 p-4 bg-light rounded-4 small border-start border-ss-secondary border-4">
+        <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Ships from</span>
+            <span class="fw-bold">Jay Goga Kirana Store</span>
+        </div>
+        <div class="d-flex justify-content-between">
+            <span class="text-muted">Sold by</span>
+            <span class="text-ss-secondary fw-bold">Verified Retailer</span>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ss-rating-badge {
+        background-color: var(--ss-primary);
+        color: white;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+
+    .ss-star-rating {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 5px;
+    }
+
+    .ss-star-rating input {
+        display: none;
+    }
+
+    .ss-star-rating label {
+        font-size: 1.5rem;
+        color: #ddd;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+
+    .ss-star-rating label:hover,
+    .ss-star-rating label:hover~label,
+    .ss-star-rating input:checked~label {
+        color: #ffc107;
+    }
+
+    .ss-review-card {
+        transition: transform 0.2s;
+    }
+
+    .ss-review-card:hover {
+        background-color: #fafafa;
+    }
+
+    .smallest {
+        font-size: 0.75rem;
+    }
+
+    .text-ss-primary {
+        color: var(--ss-primary);
+    }
+
+    .text-ss-secondary {
+        color: var(--ss-secondary);
+    }
+</style>
+{% endblock %}

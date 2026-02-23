@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jay Goga Kirana Store - Freshness Delivered</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .ss-hero-blob {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: var(--ss-secondary);
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: blobFloat 10s infinite alternate;
+        }
+
+        @keyframes blobFloat {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            100% {
+                transform: translate(-45%, -55%) scale(1.1);
+            }
+        }
+
+        .ss-feature-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--ss-radius);
+            height: 100%;
+            transition: var(--ss-transition);
+            border: 1px solid var(--ss-border);
+        }
+
+        .ss-feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--ss-shadow-md);
+            border-color: var(--ss-secondary);
+        }
+
+        .ss-feature-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 188, 212, 0.1);
+            color: var(--ss-secondary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .fw-800 {
+            font-weight: 800;
+        }
+
+        .stand-nav {
+            background: var(--ss-primary);
+            padding: 1rem 0;
+        }
+
+        .footer-stand {
+            background: #0f143c;
+            color: white;
+            padding: 2rem 0;
+        }
+
+        /* Hover Dropdown CSS */
+        .ss-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .ss-dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 5px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .ss-dropdown-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+            transition: background 0.2s;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .ss-dropdown-content a:last-child {
+            border-bottom: none;
+        }
+
+        .ss-dropdown-content a:hover {
+            background-color: #f8f9fa;
+            color: var(--ss-primary);
+        }
+
+        .ss-dropdown-content i {
+            margin-right: 10px;
+            font-size: 16px;
+            color: var(--ss-primary);
+        }
+
+        .ss-dropdown:hover .ss-dropdown-content {
+            display: block;
+            animation: fadeInDown 0.3s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Standalone Simple Header -->
+    <nav class="stand-nav shadow-sm sticky-top">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand fw-bold text-white fs-4" href="/">
+                <i class="bi bi-basket2-fill text-ss-secondary me-2"></i>Jay Goga<span class="text-ss-secondary"> Kirana
+                    Store</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                {% if not session.get('user_id') %}
+                <div class="ss-dropdown">
+                    <button class="btn btn-ss-outline border-white text-white btn-sm px-4">
+                        Login <i class="bi bi-chevron-down ms-1 small"></i>
+                    </button>
+                    <div class="ss-dropdown-content">
+                        <a href="{{ url_for('auth.customer_login') }}">
+                            <i class="bi bi-person-circle"></i> Customer Login
+                        </a>
+                        <a href="{{ url_for('auth.login') }}">
+                            <i class="bi bi-shield-lock"></i> Owner Login
+                        </a>
+                    </div>
+                </div>
+                <a href="{{ url_for('auth.customer_register') }}" class="btn btn-ss-primary btn-sm px-3">Join Free</a>
+                {% elif session.get('user_role') == 'admin' %}
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-ss-primary btn-sm px-3">
+                    <i class="bi bi-speedometer2 me-1"></i>Admin Dashboard
+                </a>
+                <a href="{{ url_for('auth.logout') }}"
+                    class="btn btn-ss-outline border-white text-white btn-sm px-3">Sign
+                    Out</a>
+                {% else %}
+                <a href="{{ url_for('customer.shop') }}" class="btn btn-ss-primary btn-sm px-3">
+                    <i class="bi bi-cart4 me-1"></i>Shop Now
+                </a>
+                <a href="{{ url_for('auth.logout') }}"
+                    class="btn btn-ss-outline border-white text-white btn-sm px-3">Sign
+                    Out</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="ss-hero-section py-5 position-relative overflow-hidden"
+        style="background: linear-gradient(135deg, var(--ss-primary) 0%, var(--ss-primary-light) 100%); color: white;">
+        <div class="container py-5 text-center text-lg-start">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <span class="badge ss-tag-secondary mb-3 px-3 py-2">Fresh & Local</span>
+                    <h1 class="display-3 fw-800 mb-4" style="color: white; line-height: 1.1;">Fresh Groceries,
+                        <br><span style="color: var(--ss-secondary);">Best Prices</span>
+                    </h1>
+                    <p class="lead mb-5 opacity-75" style="max-width: 600px;">Your trusted local Kirana store now
+                        online! Discover fresh vegetables, quality grains, and daily essentials delivered right to your
+                        doorstep.</p>
+                    <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                        <a href="{{ url_for('customer.shop') }}" class="btn btn-ss-primary btn-lg px-5">
+                            <i class="bi bi-cart4 me-2"></i> Start Shopping
+                        </a>
+                        <a href="{{ url_for('auth.customer_register') }}"
+                            class="btn btn-ss-outline btn-lg px-5 border-white text-white">
+                            <i class="bi bi-person-plus me-2"></i> Create Account
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-5 d-none d-lg-block">
+                    <div class="position-relative">
+                        <div class="ss-hero-blob"></div>
+                        <div class="store-image-container position-relative z-1">
+                            <img src="{{ url_for('static', filename='images/storefront.jpg') }}"
+                                alt="Jay Goga Kirana Store"
+                                class="img-fluid rounded-4 shadow-lg border border-3 border-white-50"
+                                style="transform: rotate(2deg); max-height: 450px; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-5 bg-white shadow-sm position-relative"
+        style="z-index: 2; margin-top: -2rem; border-radius: 20px 20px 0 0;">
+        <div class="container">
+            <div class="row g-4 text-center">
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="h1 fw-800 text-ss-primary mb-1">1000+</div>
+                        <div class="text-muted small text-uppercase fw-bold">Daily Items</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="h1 fw-800 text-ss-primary mb-1">2 Hours</div>
+                        <div class="text-muted small text-uppercase fw-bold">Fast Local Delivery</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="h1 fw-800 text-ss-primary mb-1">Pure</div>
+                        <div class="text-muted small text-uppercase fw-bold">Quality Grains & Spices</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5 bg-light">
+        <div class="container py-4">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-800 mb-3">Freshness & Trust</h2>
+                <p class="text-muted">Serving you with the best quality since 1995</p>
+                <div class="mx-auto"
+                    style="width: 60px; height: 4px; background: var(--ss-secondary); border-radius: 2px;"></div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="ss-feature-card">
+                        <div class="ss-feature-icon"><i class="bi bi-egg-fried"></i></div>
+                        <h3 class="h5 fw-bold mb-3">Daily Fresh</h3>
+                        <p class="text-muted mb-0">Direct supply of vegetables and fruits from local farms. Every
+                            morning we restock for your kitchen.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="ss-feature-card">
+                        <div class="ss-feature-icon"><i class="bi bi-box2-heart"></i></div>
+                        <h3 class="h5 fw-bold mb-3">Verified Purity</h3>
+                        <p class="text-muted mb-0">High-quality grains and handpicked spices. We ensure everything on
+                            your plate is pure and healthy.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="ss-feature-card">
+                        <div class="ss-feature-icon"><i class="bi bi-lightning-fill"></i></div>
+                        <h3 class="h5 fw-bold mb-3">Express Pickup</h3>
+                        <p class="text-muted mb-0">Order online and pick up in 15 minutes, or get it delivered within
+                            the city in record time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="py-5 bg-white">
+        <div class="container py-4">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <h2 class="display-6 fw-800 mb-4">About Jay Goga Kirana Store</h2>
+                    <p class="text-muted lead">We are more than just a store; we are a part of your daily life. For over
+                        two decades, Jay Goga Kirana Store has been the heartbeat of our local community, providing the
+                        finest selection of groceries, essentials, and warmth.</p>
+                    <p class="text-muted">Our legacy is built on trust and the promise of quality. Whether it's the
+                        morning's first drop of milk or the spices that define your family's favorite dish, we bring you
+                        the best, now with the convenience of online shopping.</p>
+                    <div class="mt-4">
+                        <a href="{{ url_for('customer.shop') }}" class="btn btn-ss-primary px-4">See Our Collection</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="p-4 rounded-4 shadow-sm border bg-light text-center">
+                        <i class="bi bi-shop-window display-1 text-ss-primary opacity-25 mb-3"></i>
+                        <h4 class="fw-bold">Visit Us Offline</h4>
+                        <p class="text-muted px-lg-5">Pali Unjha Mehsana Gujarat 384260</p>
+                        <hr class="w-25 mx-auto my-3">
+                        <p class="fw-bold text-ss-primary">Open 8:00 AM - 10:00 PM</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-5 text-center bg-white">
+        <div class="container py-5">
+            <div class="ss-cta-box p-5 rounded-4 shadow-lg text-white"
+                style="background: linear-gradient(135deg, var(--ss-primary-light) 0%, var(--ss-primary) 100%);">
+                <h2 class="display-6 fw-bold mb-3">Ready to Stock Your Kitchen?</h2>
+                <p class="lead mb-4 opacity-75">Join our family of happy customers and get the best deals on groceries.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('auth.customer_register') }}" class="btn btn-ss-primary btn-lg px-5">Get
+                        Started</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer-stand text-center">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <p class="mb-0 small"><i class="bi bi-geo-alt me-2"></i> Pali Unjha Mehsana Gujarat 384260</p>
+                </div>
+                <div class="col-md-4">
+                    <p class="mb-0 small"><i class="bi bi-envelope me-2"></i> jaygogakiranastore@gmail.com</p>
+                </div>
+                <div class="col-md-4">
+                    <p class="mb-0 small"><i class="bi bi-telephone me-2"></i> +91 9313840278</p>
+                </div>
+            </div>
+            <p class="mb-0">© 2026 Jay Goga Kirana Store. All rights reserved.</p>
+            <div class="mt-2 small opacity-50">
+                <a href="{{ url_for('auth.login') }}" class="text-white text-decoration-none">Admin Portal</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

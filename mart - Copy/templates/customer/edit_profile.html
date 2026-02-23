@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - Jay Goga Kirana Store{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="ss-detail-container border-0 shadow-sm p-5">
+                <div class="d-flex align-items-center mb-4">
+                    <a href="{{ url_for('customer.profile') }}" class="btn btn-ss-outline me-3">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                    <h2 class="fw-bold text-ss-primary mb-0">Edit Personal Profile</h2>
+                </div>
+
+                <form method="POST" action="{{ url_for('customer.edit_profile') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label for="username" class="form-label small fw-bold text-ss-primary">Username</label>
+                            <input type="text" class="form-control ss-input" id="username" value="{{ user.username }}"
+                                readonly>
+                            <div class="form-text">Username cannot be changed.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="full_name" class="form-label small fw-bold text-ss-primary">Full Name*</label>
+                            <input type="text" class="form-control ss-input" id="full_name" name="full_name"
+                                value="{{ user.full_name or '' }}" required placeholder="Enter your full name">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email" class="form-label small fw-bold text-ss-primary">Email Address</label>
+                            <input type="email" class="form-control ss-input" id="email" name="email"
+                                value="{{ user.email or '' }}" placeholder="example@mail.com">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label small fw-bold text-ss-primary">Phone Number</label>
+                            <input type="tel" class="form-control ss-input" id="phone" name="phone"
+                                value="{{ user.phone or '' }}" placeholder="+91 0000000000">
+                        </div>
+
+                        <div class="col-12">
+                            <label for="address" class="form-label small fw-bold text-ss-primary">Default Shipping
+                                Address</label>
+                            <textarea class="form-control ss-input" id="address" name="address" rows="4"
+                                placeholder="Pali Unjha Mehsana Gujarat 384260">{{ user.address or '' }}</textarea>
+                            <div class="form-text">This address will be pre-filled during your checkout.</div>
+                        </div>
+
+                        <div class="col-12 mt-5">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-ss-primary btn-lg flex-grow-1 shadow-sm">
+                                    <i class="bi bi-check2-circle me-2"></i>Save Profile Changes
+                                </button>
+                                <a href="{{ url_for('customer.profile') }}"
+                                    class="btn btn-ss-outline-secondary btn-lg shadow-sm">
+                                    Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .text-ss-primary {
+        color: var(--ss-primary) !important;
+    }
+
+    .ss-input:focus {
+        border-color: var(--ss-secondary);
+        box-shadow: 0 0 0 0.25rem rgba(0, 188, 212, 0.15);
+    }
+</style>
+{% endblock %}

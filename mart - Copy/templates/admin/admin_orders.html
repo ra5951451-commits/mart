@@ -1,0 +1,157 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Manage Orders - Jay Goga Kirana Store Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="row align-items-center mb-5">
+        <div class="col">
+            <h1 class="h2 fw-bold text-ss-primary mb-1">
+                <i class="bi bi-box-seam me-2"></i>Order Management
+            </h1>
+            <p class="text-muted mb-0">Track and process verified customer orders</p>
+        </div>
+        <div class="col-auto">
+            <div class="ss-tag-primary py-2 px-3 rounded-pill fw-bold">
+                <i class="bi bi-funnel me-1"></i> Filtering Active
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="ss-detail-container border-0 shadow-sm p-4 d-flex align-items-center">
+                <div class="ss-feature-icon me-3 bg-opacity-10" style="width: 50px; height: 50px;">
+                    <i class="bi bi-cart-check h4 mb-0"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted small text-uppercase fw-bold mb-1">Total Orders</h6>
+                    <h3 class="fw-800 mb-0">{{ total_orders }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="ss-detail-container border-0 shadow-sm p-4 d-flex align-items-center"
+                style="border-left: 4px solid var(--ss-accent) !important;">
+                <div class="ss-feature-icon me-3"
+                    style="width: 50px; height: 50px; background: rgba(255, 152, 0, 0.1); color: var(--ss-accent);">
+                    <i class="bi bi-clock-history h4 mb-0"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted small text-uppercase fw-bold mb-1">Pending Orders</h6>
+                    <h3 class="fw-800 mb-0 text-ss-accent">{{ pending_orders }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="ss-detail-container border-0 shadow-sm p-4 d-flex align-items-center"
+                style="border-left: 4px solid var(--ss-secondary) !important;">
+                <div class="ss-feature-icon me-3"
+                    style="width: 50px; height: 50px; background: rgba(0, 188, 212, 0.1); color: var(--ss-secondary);">
+                    <i class="bi bi-cash-stack h4 mb-0"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted small text-uppercase fw-bold mb-1">Total Revenue</h6>
+                    <h3 class="fw-800 mb-0">₹{{ "{:,.0f}".format(total_revenue) }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="ss-detail-container border-0 shadow-sm p-0 overflow-hidden">
+        <div class="px-4 py-3 border-bottom bg-light">
+            <h5 class="mb-0 fw-bold text-ss-primary">Recent Transactions</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 border-0 small text-uppercase fw-bold text-muted">ID</th>
+                        <th class="border-0 small text-uppercase fw-bold text-muted">Customer</th>
+                        <th class="border-0 small text-uppercase fw-bold text-muted">Date</th>
+                        <th class="border-0 small text-uppercase fw-bold text-muted text-center">Items</th>
+                        <th class="border-0 small text-uppercase fw-bold text-muted">Total</th>
+                        <th class="border-0 small text-uppercase fw-bold text-muted">Payment</th>
+                        <th class="border-0 small text-uppercase fw-bold text-muted">Status</th>
+                        <th class="border-0 small text-uppercase fw-bold text-muted text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if orders %}
+                    {% for order in orders %}
+                    <tr>
+                        <td class="ps-4 text-ss-primary fw-bold">#{{ order.id }}</td>
+                        <td>
+                            <div class="fw-bold">{{ order.user.full_name or order.user.username }}</div>
+                            <div class="small text-muted">{{ order.user.email }}</div>
+                        </td>
+                        <td class="small">{{ order.created_at.strftime('%b %d, %Y %I:%M %p') }}</td>
+                        <td class="text-center">
+                            <span class="badge rounded-pill bg-light text-dark border">{{ order.order_items|length
+                                }}</span>
+                        </td>
+                        <td class="fw-bold">₹{{ "{:,.0f}".format(order.total_amount) }}</td>
+                        <td>
+                            <span
+                                class="badge ss-tag-secondary {{ 'text-success bg-success bg-opacity-10' if order.payment_status == 'Paid' else 'text-ss-accent bg-ss-accent bg-opacity-10' }} py-1 px-3">
+                                {{ order.payment_status }}
+                            </span>
+                            <div class="small text-muted mt-1 fw-bold">{{ order.payment_method }}</div>
+                        </td>
+                        <td>
+                            <span class="badge py-1 px-3
+                                    {% if order.order_status == 'Delivered' %}bg-success
+                                    {% elif order.order_status == 'Processing' %}bg-ss-secondary
+                                    {% elif order.order_status == 'Pending' %}bg-ss-accent
+                                    {% else %}bg-secondary{% endif %} opacity-75">
+                                {{ order.order_status }}
+                            </span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <a href="{{ url_for('admin.admin_order_detail', order_id=order.id) }}"
+                                class="btn btn-ss-primary btn-sm px-3">
+                                <i class="bi bi-eye-fill"></i> Manage
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <div class="opacity-25 mb-3"><i class="bi bi-inbox display-1"></i></div>
+                            <h4 class="text-muted">No Orders Found</h4>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .fw-800 {
+        font-weight: 800;
+    }
+
+    .text-ss-primary {
+        color: var(--ss-primary) !important;
+    }
+
+    .text-ss-accent {
+        color: var(--ss-accent) !important;
+    }
+
+    .bg-ss-secondary {
+        background-color: var(--ss-secondary) !important;
+    }
+
+    .bg-ss-accent {
+        background-color: var(--ss-accent) !important;
+    }
+</style>
+{% endblock %}
